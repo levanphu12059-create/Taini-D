@@ -1,0 +1,43 @@
+local p = game.Players.LocalPlayer
+local C = require(game:GetService("ReplicatedStorage").Controllers.AbilityController)
+local o = C.AbilityCooldown
+C.AbilityCooldown = function(s,n,...) return o(s,n,0,...) end
+
+local function setSpeed(c)
+    local h = c:WaitForChild("Humanoid")
+    h:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+        if h.WalkSpeed ~= 42 then
+            h.WalkSpeed = 42
+        end
+    end)
+    h.WalkSpeed = 42
+    for _, v in pairs(c:GetDescendants()) do
+        if v:IsA("Shirt") or v:IsA("Pants") or v:IsA("ShirtGraphic") or v:IsA("Accessory") or v:IsA("Hat") or v:IsA("BodyColors") then
+            v:Destroy()
+        end
+    end
+end
+
+p.CharacterAdded:Connect(setSpeed)
+if p.Character then
+    setSpeed(p.Character)
+end
+
+pcall(function()
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    workspace.GlobalShadows = false
+    game.Lighting.FogEnd = 500
+    game.Lighting.Brightness = 1
+    game.Lighting.ShadowSoftness = 0
+    game.Lighting.EnvironmentDiffuseScale = 0
+    game.Lighting.EnvironmentSpecularScale = 0
+
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then
+            v.Material = Enum.Material.Plastic
+            v.Reflectance = 0
+        elseif v:IsA("Sound") then
+            v:Destroy()
+        end
+    end
+end)
